@@ -1,0 +1,22 @@
+name: 하늘통신 서버 깨우기
+
+# Render 무료 플랜은 15분간 요청이 없으면 서버가 잠든다.
+# 그보다 짧은 주기로 /health 를 두드려서 항상 깨어있게 한다.
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # 10분마다
+  workflow_dispatch:          # 수동 실행(테스트용)도 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 서버에 핑 보내기
+        run: |
+          echo "핑 보내는 중: https://haneul-tongsin.onrender.com/health"
+          code=$(curl -s -o /tmp/resp.txt -w "%{http_code}" --max-time 60 https://haneul-tongsin.onrender.com/health)
+          echo "응답 코드: $code"
+          cat /tmp/resp.txt
+          if [ "$code" != "200" ]; then
+            echo "::warning::서버 응답이 200이 아님 (콜드스타트 중이거나 장애 가능)"
+          fi
