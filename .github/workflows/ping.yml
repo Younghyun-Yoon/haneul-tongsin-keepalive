@@ -1,10 +1,11 @@
-name: 하늘통신 서버 깨우기
+name: 파란텔 서버 깨우기
 
 # Render 무료 플랜은 15분간 요청이 없으면 서버가 잠든다.
-# 그보다 짧은 주기로 /health 를 두드려서 항상 깨어있게 한다.
+# 서버가 스스로도 10분마다 자기를 두드리지만(SELF_URL), 한 번 잠들면
+# 스스로는 못 깨어난다. 밖에서 깨우는 건 여기 몫이다.
 on:
   schedule:
-    - cron: '*/10 * * * *'   # 10분마다
+    - cron: '*/10 * * * *'   # 10분마다 (무료 러너는 실제로 20~50분까지 밀린다)
   workflow_dispatch:          # 수동 실행(테스트용)도 가능
 
 jobs:
@@ -13,8 +14,9 @@ jobs:
     steps:
       - name: 서버에 핑 보내기
         run: |
-          echo "핑 보내는 중: https://haneul-tongsin.onrender.com/health"
-          code=$(curl -s -o /tmp/resp.txt -w "%{http_code}" --max-time 60 https://haneul-tongsin.onrender.com/health)
+          URL="https://parantel.com/health"
+          echo "핑 보내는 중: $URL"
+          code=$(curl -s -o /tmp/resp.txt -w "%{http_code}" --max-time 60 "$URL")
           echo "응답 코드: $code"
           cat /tmp/resp.txt
           if [ "$code" != "200" ]; then
